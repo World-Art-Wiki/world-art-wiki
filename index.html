@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,6 +27,7 @@
         button { margin-top: 10px; padding: 10px 18px; border: none; border-radius: 6px; background: var(--primary); color: white; cursor: pointer; font-weight: 600; }
         button.secondary { background: #64748b; }
         button:hover { opacity: 0.85; }
+
         .hidden { display: none; }
         .wallet-box { background: rgba(243, 186, 47, 0.1); border: 1px dashed var(--bnb); padding: 15px; border-radius: 8px; word-break: break-all; margin-top: 10px; font-family: monospace; }
         .preview { padding: 15px; border: 1px solid var(--border); border-radius: 8px; margin-top: 10px; min-height: 50px; background: rgba(0,0,0,0.02); }
@@ -120,6 +120,14 @@
         <img src="https://img.shields.io/badge/License-MIT-2563eb.svg" alt="MIT License">
     </a>
 </div>
+      <footer style="text-align: center; padding: 20px;">
+    <p>World Art Wiki™ - No Ads. No Economics.</p>
+    <a href="https://www.mediawiki.org/">
+        <img src="https://www.mediawiki.org/static/images/poweredby_mediawiki_88x31.png" 
+             alt="Powered by MediaWiki" 
+             width="88" height="31">
+    </a>
+</footer>
         <a class="copyrighted-badge" title="Copyrighted.com Registered &amp; Protected" target="_blank" href="https://app.copyrighted.com/work/CVCc7xYDmoDk92QY/">
             <img alt="Copyrighted.com Registered &amp; Protected" border="0" width="125" height="75" srcset="https://static.copyrighted.com/badges/125x75/03_2x.png 2x" src="https://static.copyrighted.com/badges/125x75/03.png">
         </a>
@@ -130,22 +138,26 @@
 
 <script>
 let db, currentUser = null;
+
 // Initialize SQL
 initSqlJs({locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${f}`}).then(SQL => {
     db = new SQL.Database();
     db.run("CREATE TABLE users(id INTEGER PRIMARY KEY, username TEXT, password TEXT);");
     db.run("CREATE TABLE articles(id INTEGER PRIMARY KEY, title TEXT, content TEXT, format TEXT, author TEXT);");
 });
+
 function copyAddr() {
     navigator.clipboard.writeText(document.getElementById('addr').innerText);
     alert("Address copied to clipboard!");
 }
+
 function signup() {
     const u = document.getElementById('username').value, p = document.getElementById('password').value;
     if(!u || !p) return alert("Please fill all fields");
     db.run("INSERT INTO users(username, password) VALUES(?,?)", [u, p]);
     document.getElementById('authMsg').textContent = "Account created! You can now login.";
 }
+
 function login() {
     const u = document.getElementById('username').value, p = document.getElementById('password').value;
     let res = db.exec("SELECT * FROM users WHERE username=? AND password=?", [u, p]);
@@ -157,7 +169,9 @@ function login() {
         document.getElementById('authMsg').textContent = "Invalid Credentials or Beta Key.";
     }
 }
+
 function setTheme(t) { document.body.className = t; }
+
 function render(text, format) {
     let t = text.replace(/\n/g, "<br>");
     switch(format) {
@@ -168,17 +182,20 @@ function render(text, format) {
         default: return t;
     }
 }
+
 function updatePreview() {
     const content = document.getElementById('content').value;
     const format = document.getElementById('format').value;
     document.getElementById('preview').innerHTML = render(content, format);
 }
+
 function saveArticle() {
     const t = document.getElementById('title').value, c = document.getElementById('content').value, f = document.getElementById('format').value;
     if(!t || !c) return alert("Title and Content are required");
     db.run("INSERT INTO articles(title, content, format, author) VALUES(?,?,?,?)", [t, c, f, currentUser]);
     alert("Article saved successfully!");
 }
+
 function searchArticle() {
     const q = document.getElementById('search').value;
     const resDiv = document.getElementById('results');
@@ -195,6 +212,7 @@ function searchArticle() {
         resDiv.innerHTML = "<small>No articles found.</small>";
     }
 }
+
 function openArticle(id) {
     let res = db.exec("SELECT title, content, format FROM articles WHERE id=?", [id])[0].values[0];
     document.getElementById('viewBox').classList.remove('hidden');
